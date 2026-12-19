@@ -4,6 +4,9 @@ A simulation of distributed transaction coordination using the **two-phase commi
 
 A coordinator service runs a transaction across several participant services (here, two "banks"). Each participant owns its own MySQL database. The coordinator collects votes from every participant and decides whether the transaction commits everywhere or aborts everywhere.
 
+![Demo: a committed transfer, an abort for insufficient funds, and an abort when a participant crashes](docs/demo.png)
+
+
 ## How it works
 
 ```
