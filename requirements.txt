@@ -1,0 +1,6 @@
+flask>=3.0
+sqlalchemy>=2.0
+pymysql>=1.1
+cryptography>=42
+requests>=2.31
+pytest>=8.0

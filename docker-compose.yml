@@ -1,0 +1,43 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 5s
+      retries: 20
+
+  bank_a:
+    build: .
+    command: python -m twopc.participant
+    environment:
+      NODE_NAME: bank_a
+      PORT: "5001"
+      DATABASE_URL: mysql+pymysql://root:rootpass@mysql/bank_a
+    ports: ["5001:5001"]
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  bank_b:
+    build: .
+    command: python -m twopc.participant
+    environment:
+      NODE_NAME: bank_b
+      PORT: "5002"
+      DATABASE_URL: mysql+pymysql://root:rootpass@mysql/bank_b
+    ports: ["5002:5002"]
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  coordinator:
+    build: .
+    command: python -m twopc.coordinator
+    environment:
+      PORT: "5000"
+      PARTICIPANTS: bank_a=http://bank_a:5001,bank_b=http://bank_b:5002
+      DATABASE_URL: mysql+pymysql://root:rootpass@mysql/coordinator
+    ports: ["5000:5000"]
+    depends_on: [bank_a, bank_b]
